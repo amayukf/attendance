@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participant Portal — Weekly QR Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/participant.css" />
+</head>
+<body>
+  <div class="participant-shell">
+    <header class="participant-header">
+      <div class="participant-brand">
+        <div class="brand-icon" style="width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;">
+          <i data-lucide="qr-code" style="width:17px;height:17px;"></i>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;" id="headerOrgName">WeeklyQR</div>
+          <div style="font-size:11px;color:var(--text-muted);">Participant Portal</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="openPasswordModalBtn" class="btn btn-secondary btn-sm">
+          <i data-lucide="key-round"></i>
+          <span>Password</span>
+        </button>
+        <button id="participantLogoutBtn" class="btn btn-ghost btn-sm">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="participant-main">
+      <!-- Welcome Card -->
+      <section class="card welcome-card">
+        <div>
+          <h1 class="welcome-title" id="welcomeHeading">Welcome</h1>
+          <p class="welcome-sub" id="welcomeSub">Ready for your weekly attendance check-in.</p>
+          <div class="welcome-meta">
+            <span class="badge badge-primary mono" id="badgeParticipantCode">PRT-0000</span>
+            <span class="badge badge-neutral" id="badgeDepartment">General</span>
+          </div>
+        </div>
+        <button id="openScannerBtn" class="btn btn-primary btn-lg">
+          <i data-lucide="scan-line"></i>
+          <span>Scan QR Code</span>
+        </button>
+      </section>
+
+      <!-- Live Session Banner (if an active session is running) -->
+      <section id="liveSessionBanner" class="card live-banner hidden">
+        <div class="live-banner-info">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <span id="bannerSessionBadge" class="badge badge-active">Active Session</span>
+            <span class="mono text-muted" style="font-size:12px;" id="bannerSessionCode"></span>
+          </div>
+          <h3 id="bannerSessionTitle">Weekly Session</h3>
+          <p id="bannerSessionTimeText">Session closes in --:--</p>
+        </div>
+        <div id="bannerActionArea">
+          <button id="bannerScanBtn" class="btn btn-primary">
+            <i data-lucide="camera"></i>
+            <span>Scan Session QR</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="summary-grid">
+        <div class="card summary-tile">
+          <span class="summary-label">Present</span>
+          <span class="summary-val" style="color: var(--present-text);" id="sumPresent">0</span>
+        </div>
+        <div class="card summary-tile">
+          <span class="summary-label">Late</span>
+          <span class="summary-val" style="color: var(--late-text);" id="sumLate">0</span>
+        </div>
+        <div class="card summary-tile">
+          <span class="summary-label">Absent</span>
+          <span class="summary-val" style="color: var(--absent-text);" id="sumAbsent">0</span>
+        </div>
+        <div class="card summary-tile">
+          <span class="summary-label">Attendance Rate</span>
+          <span class="summary-val" style="color: var(--primary);" id="sumRate">—</span>
+        </div>
+      </section>
+
+      <!-- Program Info & Profile -->
+      <section class="info-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Weekly Program Information</h2>
+              <p class="card-subtitle">Schedule &amp; attendance window rules</p>
+            </div>
+            <i data-lucide="calendar-clock" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <div class="card-body detail-list" id="programInfoBody"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">My Profile</h2>
+              <p class="card-subtitle">Verified participant details</p>
+            </div>
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <div class="card-body detail-list" id="profileInfoBody"></div>
+        </div>
+      </section>
+
+      <!-- Attendance History -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Attendance History</h2>
+            <p class="card-subtitle">Read-only log of all your weekly attendance records</p>
+          </div>
+          <span class="badge badge-neutral" id="historyCountBadge">0 sessions</span>
+        </div>
+        <div id="participantHistoryWrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Camera QR Scanner & Result Modal -->
+  <div id="scannerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="scannerModalTitle">Scan Session QR Code</h3>
+        <button class="btn btn-ghost btn-icon" id="closeScannerModalBtn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- Camera Scanning View -->
+        <div id="cameraView">
+          <div id="cameraErrorAlert" class="alert alert-error hidden" style="margin-bottom:12px;">
+            <i data-lucide="camera-off"></i>
+            <span id="cameraErrorText"></span>
+          </div>
+
+          <div id="cameraSelectWrap" class="form-group hidden" style="margin-bottom:12px;">
+            <label class="form-label" for="cameraSelect">Select Camera</label>
+            <select id="cameraSelect" class="form-control"></select>
+          </div>
+
+          <div class="scanner-box">
+            <div id="qr-reader"></div>
+          </div>
+          <p class="text-muted" style="font-size:12px; text-align:center; margin-top:12px;">
+            Point your camera at the administrator's QR code. Attendance status is automatically calculated by the server.
+          </p>
+        </div>
+
+        <!-- Confirmation / Outcome View -->
+        <div id="scanResultPanel" class="confirm-screen hidden">
+          <div id="scanResultIcon" class="confirm-icon"></div>
+          <h3 id="scanResultTitle" class="confirm-title"></h3>
+          <p id="scanResultMessage" class="confirm-desc"></p>
+          <div id="scanResultMeta" style="font-size:12px; color:var(--text-muted);"></div>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="button" id="scanAgainBtn" class="btn btn-secondary hidden">Scan Again</button>
+            <button type="button" id="doneResultBtn" class="btn btn-primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="participantPasswordModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Change Password</h3>
+        <button class="btn btn-ghost btn-icon" id="closePassModalBtn"><i data-lucide="x"></i></button>
+      </div>
+      <form id="participantPasswordForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="partCurrPass">Current Password</label>
+            <input id="partCurrPass" type="password" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="partNewPass">New Password</label>
+            <input id="partNewPass" type="password" class="form-control" required minlength="8" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelPassModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/vendor/lucide.min.js"></script>
+  <script src="/vendor/html5-qrcode.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/participant.js"></script>
+</body>
+</html>

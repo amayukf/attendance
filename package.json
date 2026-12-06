@@ -1,0 +1,36 @@
+{
+  "name": "weekly-qr-attendance-system",
+  "version": "1.0.0",
+  "description": "Production-ready Weekly QR Code Attendance Management System with real-time Socket.IO updates, automatic session expiration, and role-based dashboards.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "test": "node tests/unitRules.test.js && node tests/attendanceLifecycle.test.js"
+  },
+  "keywords": [
+    "attendance",
+    "qr-code",
+    "express",
+    "mongodb",
+    "mongoose",
+    "socket.io"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "html5-qrcode": "^2.3.8",
+    "jsonwebtoken": "^9.0.2",
+    "lucide": "^0.475.0",
+    "mongoose": "^8.10.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Weekly QR Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i data-lucide="qr-code"></i></div>
+        <div class="brand-text">
+          <span class="brand-title" id="sidebarOrgName">WeeklyQR</span>
+          <span class="brand-sub">Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <span class="nav-section-label">Workspace</span>
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-item-left"><i data-lucide="layout-dashboard"></i><span>Overview</span></span>
+        </button>
+        <button class="nav-item" data-view="participants">
+          <span class="nav-item-left"><i data-lucide="users"></i><span>Participants</span></span>
+        </button>
+        <button class="nav-item" data-view="live">
+          <span class="nav-item-left"><i data-lucide="radio"></i><span>Live Attendance</span></span>
+          <span id="navLiveDot" class="nav-live-dot hidden" title="Active Session Running"></span>
+        </button>
+        <button class="nav-item" data-view="sessions">
+          <span class="nav-item-left"><i data-lucide="calendar-clock"></i><span>Attendance Sessions</span></span>
+        </button>
+
+        <span class="nav-section-label">Records &amp; Config</span>
+        <button class="nav-item" data-view="history">
+          <span class="nav-item-left"><i data-lucide="history"></i><span>Attendance History</span></span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <span class="nav-item-left"><i data-lucide="file-spreadsheet"></i><span>Reports</span></span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-item-left"><i data-lucide="settings"></i><span>Settings</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="adminAvatar">AD</div>
+          <div class="user-meta">
+            <div class="user-name" id="adminName">Administrator</div>
+            <div class="user-email" id="adminEmail">admin@org</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="openAdminPasswordBtn" class="btn btn-secondary btn-sm" style="flex:1;">
+            <i data-lucide="key-round"></i>
+            <span>Password</span>
+          </button>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm" title="Sign Out">
+            <i data-lucide="log-out"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-secondary btn-icon mobile-menu-btn" aria-label="Open navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 id="topbarTitle" class="page-heading">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="topbarSessionPill" class="btn btn-secondary btn-sm hidden">
+            <span class="badge-dot" style="color: var(--present-solid);"></span>
+            <span id="topbarSessionText">Live Session</span>
+          </button>
+          <button id="topbarStartBtn" class="btn btn-primary btn-sm">
+            <i data-lucide="play"></i>
+            <span>Start Session</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- OVERVIEW VIEW -->
+        <section id="view-overview" class="view-section">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>Total Participants</span>
+                <span class="kpi-icon"><i data-lucide="users"></i></span>
+              </div>
+              <div class="kpi-value" id="kpiTotalParticipants">0</div>
+              <div class="kpi-sub" id="kpiInactiveNote">Active enrolled members</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>Present Today</span>
+                <span class="kpi-icon" style="color: var(--present-text); background: var(--present-bg);"><i data-lucide="check-circle-2"></i></span>
+              </div>
+              <div class="kpi-value" id="kpiPresentToday">0</div>
+              <div class="kpi-sub" id="kpiPresentSub">Within 0–10 min window</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>Late Today</span>
+                <span class="kpi-icon" style="color: var(--late-text); background: var(--late-bg);"><i data-lucide="clock"></i></span>
+              </div>
+              <div class="kpi-value" id="kpiLateToday">0</div>
+              <div class="kpi-sub">Scanned 10–20 min</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>Absent Today</span>
+                <span class="kpi-icon" style="color: var(--absent-text); background: var(--absent-bg);"><i data-lucide="user-x"></i></span>
+              </div>
+              <div class="kpi-value" id="kpiAbsentToday">0</div>
+              <div class="kpi-sub">Missed session deadline</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>Attendance Rate</span>
+                <span class="kpi-icon" style="color: var(--primary); background: var(--primary-soft);"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div class="kpi-value" id="kpiAttendanceRate">—</div>
+              <div class="kpi-sub" id="kpiRateSub">Across all sessions</div>
+            </div>
+          </div>
+
+          <div class="grid-2-1" style="margin-top: 20px;">
+            <!-- Attendance Trends Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Attendance Trends</h2>
+                  <p class="card-subtitle">Present, Late, and Absent counts across recent weekly sessions</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--present-solid);"></span>Present</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--late-solid);"></span>Late</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--absent-solid);"></span>Absent</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="trendsChartWrap" class="chart-container"></div>
+              </div>
+            </div>
+
+            <!-- Current & Upcoming Session Cards -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Current Session Status</h2>
+                    <p class="card-subtitle">20-minute QR attendance window</p>
+                  </div>
+                  <span id="overviewSessionBadge" class="badge badge-neutral">Idle</span>
+                </div>
+                <div class="card-body" id="overviewCurrentSessionBody"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Upcoming Weekly Session</h2>
+                    <p class="card-subtitle">Configured program schedule</p>
+                  </div>
+                  <i data-lucide="calendar" style="width:16px;height:16px;color:var(--text-muted);"></i>
+                </div>
+                <div class="card-body" id="overviewUpcomingBody"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Attendance Activity</h2>
+                <p class="card-subtitle">Latest verified participant attendance records</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="viewAllHistoryBtn">View History</button>
+            </div>
+            <div id="overviewRecentActivity"></div>
+          </div>
+        </section>
+
+        <!-- PARTICIPANTS VIEW -->
+        <section id="view-participants" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="filter-group">
+                <div class="search-input-wrap">
+                  <i data-lucide="search"></i>
+                  <input id="participantSearchInput" type="text" class="form-control" placeholder="Search name, email, or ID..." />
+                </div>
+                <select id="participantStatusFilter" class="form-control">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active Only</option>
+                  <option value="inactive">Deactivated</option>
+                </select>
+                <select id="participantDeptFilter" class="form-control">
+                  <option value="all">All Departments</option>
+                </select>
+              </div>
+              <button id="addParticipantBtn" class="btn btn-primary">
+                <i data-lucide="user-plus"></i>
+                <span>Register Participant</span>
+              </button>
+            </div>
+            <div id="participantsTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- LIVE ATTENDANCE VIEW -->
+        <section id="view-live" class="view-section hidden">
+          <div id="liveEmptyState" class="card">
+            <div class="empty-state">
+              <div class="empty-state-icon"><i data-lucide="qr-code"></i></div>
+              <h3>No Active Attendance Session</h3>
+              <p>Start a weekly attendance session to generate a secure QR code. Participants get 10 minutes for Present and 10–20 minutes for Late before automatic closure.</p>
+              <button id="liveStartSessionBtn" class="btn btn-primary btn-lg">
+                <i data-lucide="play"></i>
+                <span>Start Weekly Session Now</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="liveActiveContainer" class="live-grid hidden">
+            <!-- Left: QR Code & Countdown -->
+            <div class="card qr-panel">
+              <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="mono text-muted" style="font-size:12px;" id="liveSessionCode">SES-0000</span>
+                <span id="liveDisplayBadge" class="badge badge-active">Active</span>
+              </div>
+
+              <div>
+                <h2 style="font-size:17px; font-weight:600;" id="liveSessionTitle">Weekly Session</h2>
+                <p class="text-muted" style="font-size:12px; margin-top:3px;">
+                  Started at <span id="liveStartedAt">—</span>
+                </p>
+              </div>
+
+              <div class="qr-frame">
+                <img id="liveQrImage" src="" alt="Session QR Code" />
+              </div>
+
+              <div class="countdown-box">
+                <div class="countdown-time" id="liveCountdown">20:00</div>
+                <div class="countdown-label" id="liveWindowStatusText">Remaining QR availability time</div>
+                <div class="progress-track">
+                  <div id="liveProgressBar" class="progress-fill" style="width: 100%;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:var(--text-muted);">
+                  <span>Present until <strong id="livePresentDeadline">—</strong></span>
+                  <span>Closes <strong id="liveExpiresAt">—</strong></span>
+                </div>
+              </div>
+
+              <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                <button id="enterPresentationBtn" class="btn btn-primary" style="width:100%;">
+                  <i data-lucide="maximize-2"></i>
+                  <span>Fullscreen QR Presentation Mode</span>
+                </button>
+                <button id="closeSessionManualBtn" class="btn btn-danger" style="width:100%;">
+                  <i data-lucide="square"></i>
+                  <span>Close Session Manually</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Live Counts & Real-time Feed -->
+            <div>
+              <div class="live-counts-grid">
+                <div class="live-stat-tile">
+                  <div class="live-stat-label">Present (0–10m)</div>
+                  <div class="live-stat-num" style="color: var(--present-text);" id="livePresentCount">0</div>
+                </div>
+                <div class="live-stat-tile">
+                  <div class="live-stat-label">Late (10–20m)</div>
+                  <div class="live-stat-num" style="color: var(--late-text);" id="liveLateCount">0</div>
+                </div>
+                <div class="live-stat-tile">
+                  <div class="live-stat-label">Not Yet Scanned</div>
+                  <div class="live-stat-num" style="color: var(--text-secondary);" id="livePendingCount">0</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Live Scanning Activity</h2>
+                    <p class="card-subtitle">Real-time check-ins streamed from participant devices</p>
+                  </div>
+                  <span class="badge badge-primary" id="liveScannedFraction">0 / 0 scanned</span>
+                </div>
+                <div id="liveScanFeed" class="activity-feed"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SESSIONS VIEW -->
+        <section id="view-sessions" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Attendance Sessions</h2>
+                <p class="card-subtitle">All scheduled and completed weekly attendance sessions</p>
+              </div>
+              <button id="sessionsStartBtn" class="btn btn-primary btn-sm">
+                <i data-lucide="play"></i>
+                <span>Start New Session</span>
+              </button>
+            </div>
+            <div id="sessionsTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- HISTORY VIEW -->
+        <section id="view-history" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Attendance History</h2>
+                <p class="card-subtitle">Filter and audit all participant attendance records</p>
+              </div>
+              <button id="historyExportBtn" class="btn btn-secondary btn-sm">
+                <i data-lucide="download"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+            <div class="card-body" style="border-bottom: 1px solid var(--border-subtle); background:#fafbfc;">
+              <div class="filter-group">
+                <input id="historyStartDate" type="date" class="form-control" title="Start Date" />
+                <input id="historyEndDate" type="date" class="form-control" title="End Date" />
+                <select id="historyParticipantFilter" class="form-control">
+                  <option value="all">All Participants</option>
+                </select>
+                <select id="historyStatusFilter" class="form-control">
+                  <option value="">All Statuses</option>
+                  <option value="Present">Present</option>
+                  <option value="Late">Late</option>
+                  <option value="Absent">Absent</option>
+                </select>
+                <input id="historySearchInput" type="text" class="form-control" placeholder="Search participant..." />
+                <button id="historyResetBtn" class="btn btn-ghost btn-sm">Reset</button>
+              </div>
+            </div>
+            <div id="historySummaryBar" style="padding:10px 20px; border-bottom:1px solid var(--border-subtle); display:flex; gap:16px; flex-wrap:wrap; font-size:12px;"></div>
+            <div id="historyTableWrap" class="table-wrap"></div>
+            <div id="historyPagination" class="pagination-bar"></div>
+          </div>
+        </section>
+
+        <!-- REPORTS VIEW -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Export Attendance Report (CSV)</h2>
+                  <p class="card-subtitle">Generate filtered CSV reports ready for Excel or Google Sheets</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="reportExportForm" style="display:flex; flex-direction:column; gap:14px;">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="reportStartDate">From Date</label>
+                      <input id="reportStartDate" type="date" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reportEndDate">To Date</label>
+                      <input id="reportEndDate" type="date" class="form-control" />
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="reportSessionFilter">Session</label>
+                      <select id="reportSessionFilter" class="form-control">
+                        <option value="all">All Sessions</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reportStatusFilter">Status</label>
+                      <select id="reportStatusFilter" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Absent">Absent</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="reportParticipantFilter">Participant</label>
+                    <select id="reportParticipantFilter" class="form-control">
+                      <option value="all">All Participants</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; gap:10px; padding-top:4px;">
+                    <button type="button" id="reportPreviewBtn" class="btn btn-secondary">
+                      <i data-lucide="eye"></i>
+                      <span>Preview Summary</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                      <i data-lucide="file-down"></i>
+                      <span>Download CSV Report</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Report Summary Preview</h2>
+                  <p class="card-subtitle">Calculated directly from matching database records</p>
+                </div>
+              </div>
+              <div class="card-body" id="reportPreviewBody">
+                <p class="text-muted">Click "Preview Summary" to inspect attendance totals for the selected filters.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Weekly Program Schedule</h2>
+                  <p class="card-subtitle">Configure your recurring weekly program details</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="settingsForm" style="display:flex; flex-direction:column; gap:14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="setProgramName">Program Name</label>
+                    <input id="setProgramName" type="text" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="setOrgName">Organization Name</label>
+                    <input id="setOrgName" type="text" class="form-control" required />
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="setScheduledDay">Weekly Program Day</label>
+                      <select id="setScheduledDay" class="form-control">
+                        <option value="0">Sunday</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="setScheduledTime">Start Time (24h)</label>
+                      <input id="setScheduledTime" type="time" class="form-control" required />
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="setLocation">Location / Venue</label>
+                      <input id="setLocation" type="text" class="form-control" placeholder="Main Hall" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="setTimezone">Timezone</label>
+                      <input id="setTimezone" type="text" class="form-control" placeholder="UTC" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="setDescription">Program Description</label>
+                    <textarea id="setDescription" class="form-control"></textarea>
+                  </div>
+                  <div>
+                    <button type="submit" id="saveSettingsBtn" class="btn btn-primary">
+                      <i data-lucide="save"></i>
+                      <span>Save Schedule Settings</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Server-Enforced Attendance Rules</h2>
+                  <p class="card-subtitle">Authoritative timing rules enforced on backend</p>
+                </div>
+              </div>
+              <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="detail-row" style="display:flex; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+                  <span class="text-secondary">0 – 10 minutes after start</span>
+                  <span class="badge badge-present">Present</span>
+                </div>
+                <div class="detail-row" style="display:flex; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+                  <span class="text-secondary">10 – 20 minutes after start</span>
+                  <span class="badge badge-late">Late</span>
+                </div>
+                <div class="detail-row" style="display:flex; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+                  <span class="text-secondary">At 20 minutes</span>
+                  <span class="badge badge-closed">Auto-Closed</span>
+                </div>
+                <div class="detail-row" style="display:flex; justify-content:space-between;">
+                  <span class="text-secondary">Unscanned participants at closure</span>
+                  <span class="badge badge-absent">Marked Absent</span>
+                </div>
+                <div class="alert alert-info" style="margin-top:8px;">
+                  <i data-lucide="shield"></i>
+                  <span>All scan timestamps, duplicate checks, and session expirations are evaluated strictly on the server and cannot be altered from the browser.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Fullscreen QR Presentation Mode -->
+  <div id="presentationOverlay" class="presentation-overlay hidden">
+    <div class="presentation-header">
+      <div>
+        <div class="presentation-title" id="presTitle">Weekly Session</div>
+        <div class="presentation-sub">
+          <span id="presCode" class="mono">SES-0000</span> &middot; Scan with the participant app camera
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="presStatusBadge" class="badge badge-active" style="font-size:13px; padding:5px 12px;">Active</span>
+        <button id="exitPresentationBtn" class="btn btn-secondary">
+          <i data-lucide="minimize-2"></i>
+          <span>Exit Presentation</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="presentation-body">
+      <div class="presentation-qr-card">
+        <img id="presQrImage" src="" alt="Fullscreen Session QR Code" />
+      </div>
+      <div class="presentation-info">
+        <div>
+          <div style="font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:#94a3b8; margin-bottom:6px;">
+            Time Remaining
+          </div>
+          <div class="presentation-timer" id="presTimer">20:00</div>
+        </div>
+
+        <div class="presentation-stats">
+          <div class="presentation-stat">
+            <div class="presentation-stat-label">Present</div>
+            <div class="presentation-stat-value" style="color:#4ade80;" id="presPresent">0</div>
+          </div>
+          <div class="presentation-stat">
+            <div class="presentation-stat-label">Late</div>
+            <div class="presentation-stat-value" style="color:#fbbf24;" id="presLate">0</div>
+          </div>
+          <div class="presentation-stat">
+            <div class="presentation-stat-label">Remaining</div>
+            <div class="presentation-stat-value" style="color:#e2e8f0;" id="presPending">0</div>
+          </div>
+        </div>
+
+        <div class="presentation-rules">
+          <div>0–10 minutes: <strong>Present</strong> &nbsp;|&nbsp; 10–20 minutes: <strong>Late</strong> &nbsp;|&nbsp; 20 minutes: <strong>Closed</strong></div>
+          <div>Present window ends at <strong id="presPresentDeadline">—</strong> &middot; Session closes at <strong id="presExpiresAt">—</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Session Modal -->
+  <div id="startSessionModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Start Weekly Attendance Session</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="startSessionModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="startSessionForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="alert alert-info">
+            <i data-lucide="clock"></i>
+            <span>Starting a session generates a unique signed QR code valid for <strong>20 minutes</strong> (0–10m Present, 10–20m Late, auto-closed at 20m).</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessionTitleInput">Session Title (Optional)</label>
+            <input id="sessionTitleInput" type="text" class="form-control" placeholder="Leave blank to use Program Name & today's date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessionNotesInput">Notes (Optional)</label>
+            <textarea id="sessionNotesInput" class="form-control" placeholder="Session topic or announcements..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="startSessionModal">Cancel</button>
+          <button type="submit" id="confirmStartSessionBtn" class="btn btn-primary">
+            <i data-lucide="play"></i>
+            <span>Start Session &amp; Generate QR</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Participant Modal -->
+  <div id="participantModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="participantModalTitle">Register Participant</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="participantModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="participantForm">
+        <input type="hidden" id="partEditId" />
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="partFullName">Full Name *</label>
+              <input id="partFullName" type="text" class="form-control" required minlength="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partCode">Participant ID</label>
+              <input id="partCode" type="text" class="form-control" placeholder="Auto-generated if blank" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="partEmail">Email Address *</label>
+              <input id="partEmail" type="email" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partPhone">Phone Number</label>
+              <input id="partPhone" type="text" class="form-control" placeholder="+1 555 0100" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="partDepartment">Department / Group</label>
+              <input id="partDepartment" type="text" class="form-control" placeholder="e.g. Engineering, Cohort A" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partPassword" id="partPasswordLabel">Initial Password *</label>
+              <input id="partPassword" type="password" class="form-control" minlength="6" placeholder="Min 6 characters" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="partNotes">Notes</label>
+            <textarea id="partNotes" class="form-control" placeholder="Optional participant notes"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="participantModal">Cancel</button>
+          <button type="submit" id="saveParticipantBtn" class="btn btn-primary">Save Participant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Session Roster Details Modal -->
+  <div id="sessionDetailsModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="sessionDetailsTitle">Session Details</h3>
+          <div class="text-muted" style="font-size:12px;" id="sessionDetailsMeta"></div>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="sessionDetailsModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="sessionDetailsBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="sessionDetailsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Change Password</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="passwordModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="adminPasswordForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="adminCurrPass">Current Password</label>
+            <input id="adminCurrPass" type="password" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adminNewPass">New Password</label>
+            <input id="adminNewPass" type="password" class="form-control" required minlength="8" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="passwordModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="confirmModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="text-secondary"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Cancel</button>
+        <button type="button" id="confirmProceedBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/vendor/lucide.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

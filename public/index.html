@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Weekly QR Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="auth-brand-mark">
+          <i data-lucide="qr-code"></i>
+        </div>
+        <span class="auth-brand-name">WeeklyQR Attendance</span>
+      </div>
+
+      <!-- Loading state while checking auth/setup -->
+      <div id="authLoadingCard" class="card auth-card">
+        <p class="text-muted" style="text-align:center;">Checking workspace status...</p>
+      </div>
+
+      <!-- First-run Admin Setup (only shown when zero admins exist in DB) -->
+      <div id="setupCard" class="card auth-card hidden">
+        <div class="auth-header">
+          <h1>Create Administrator Account</h1>
+          <p>No administrator account exists yet. Set up your primary workspace administrator to begin.</p>
+        </div>
+
+        <div id="setupAlert" class="alert alert-error hidden" style="margin-bottom: 16px;">
+          <i data-lucide="alert-circle"></i>
+          <span id="setupAlertText"></span>
+        </div>
+
+        <form id="setupForm" class="auth-form">
+          <div class="form-group">
+            <label class="form-label" for="setupName">Full Name</label>
+            <input id="setupName" type="text" class="form-control" placeholder="e.g. Jordan Rivera" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setupEmail">Administrator Email</label>
+            <input id="setupEmail" type="email" class="form-control" placeholder="admin@organization.org" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setupPassword">Password</label>
+            <input id="setupPassword" type="password" class="form-control" placeholder="Minimum 8 characters" required minlength="8" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="setupConfirmPassword">Confirm Password</label>
+            <input id="setupConfirmPassword" type="password" class="form-control" placeholder="Re-enter password" required minlength="8" />
+          </div>
+          <button type="submit" id="setupSubmitBtn" class="btn btn-primary btn-lg">
+            <i data-lucide="shield-check"></i>
+            <span>Initialize Administrator</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Standard Login Card -->
+      <div id="loginCard" class="card auth-card hidden">
+        <div class="auth-header">
+          <h1>Sign in to your account</h1>
+          <p>Enter your credentials to access the administrator or participant portal.</p>
+        </div>
+
+        <div id="loginAlert" class="alert alert-error hidden" style="margin-bottom: 16px;">
+          <i data-lucide="alert-circle"></i>
+          <span id="loginAlertText"></span>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" class="form-control" placeholder="you@organization.org" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-lg">
+            <i data-lucide="log-in"></i>
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <div class="auth-rules-note">
+          <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 2px;">Weekly Session Window</div>
+          <div class="auth-rules-row">
+            <span>0 – 10 minutes after start</span>
+            <span class="badge badge-present">Present</span>
+          </div>
+          <div class="auth-rules-row">
+            <span>10 – 20 minutes after start</span>
+            <span class="badge badge-late">Late</span>
+          </div>
+          <div class="auth-rules-row">
+            <span>After 20 minutes</span>
+            <span class="badge badge-closed">Session Closed</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="auth-footer">
+        Weekly QR Code Attendance Management System
+      </p>
+    </div>
+  </div>
+
+  <script src="/vendor/lucide.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
