@@ -64,12 +64,29 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Ensure DB is initialized when invoked in Vercel serverless environment
+app.use(async (req, res, next) => {
+  if (env.isVercel) {
+    try {
+      await ensureReady();
+    } catch (err) {
+      return next(err);
+    }
+  }
+  next();
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString()
   });
+});
+
+// Serverless-safe fallback when Socket.IO HTTP server is not attached (e.g. Vercel)
+app.get('/socket.io/socket.io.js', (req, res) => {
+  res.type('application/javascript').send('// Real-time polling fallback active');
 });
 
 // REST API routes
@@ -148,4 +165,10 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, server, io, startServer, ensureReady };
+app.app = app;
+app.server = server;
+app.io = io;
+app.startServer = startServer;
+app.ensureReady = ensureReady;
+
+module.exports = app;

@@ -1,6 +1,6 @@
-const { app, ensureReady } = require('../server');
+const app = require('../server');
 
 module.exports = async (req, res) => {
-  await ensureReady();
+  await app.ensureReady();
   return app(req, res);
 };
